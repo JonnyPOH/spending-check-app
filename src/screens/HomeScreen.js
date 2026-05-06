@@ -41,8 +41,8 @@ export default function HomeScreen({ navigation }) {
   async function connectBank() {
     setLoadingBank(true);
     try {
-      const { url } = await getConnectUrl();
-      const redirectUri = Linking.createURL("callback"); // spendingcheck://callback
+      const redirectUri = Linking.createURL("callback");
+      const { url } = await getConnectUrl(redirectUri);
 
       const result = await WebBrowser.openAuthSessionAsync(url, redirectUri);
 
@@ -52,7 +52,7 @@ export default function HomeScreen({ navigation }) {
       const code = queryParams?.code;
       if (!code) throw new Error("No auth code returned from bank");
 
-      const data = await analyseFromBank(code);
+      const data = await analyseFromBank(code, redirectUri);
       navigation.navigate("Results", { data });
     } catch (e) {
       Alert.alert("Bank connection error", e.message);

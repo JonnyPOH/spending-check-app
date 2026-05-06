@@ -1,4 +1,4 @@
-const BASE_URL = "https://spending-check-3571299877.europe-west2.run.app";
+const BASE_URL = "https://spending-check-6jhdts5yua-nw.a.run.app";
 
 export async function analyse(fileUri, fileName, year, month) {
   const form = new FormData();
@@ -11,15 +11,19 @@ export async function analyse(fileUri, fileName, year, month) {
   return res.json();
 }
 
-export async function getConnectUrl() {
-  const res = await fetch(`${BASE_URL}/connect`);
+export async function getConnectUrl(redirectUri) {
+  const url = redirectUri
+    ? `${BASE_URL}/connect?redirect_uri=${encodeURIComponent(redirectUri)}`
+    : `${BASE_URL}/connect`;
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
-  return res.json(); // { url: "https://auth.truelayer-sandbox.com/..." }
+  return res.json(); // { url: "https://auth.truelayer-sandbox.com/...", redirect_uri: "..." }
 }
 
-export async function analyseFromBank(code, year, month) {
+export async function analyseFromBank(code, redirectUri, year, month) {
   const form = new FormData();
   form.append("code", code);
+  if (redirectUri) form.append("redirect_uri", redirectUri);
   if (year)  form.append("year",  String(year));
   if (month) form.append("month", String(month));
 
